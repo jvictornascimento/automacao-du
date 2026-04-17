@@ -18,9 +18,52 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-## Proximos passos
+## Configuracao no Google Cloud
 
-1. Criar o app OAuth no Google Cloud para aplicativo de desktop.
-2. Baixar o `credentials.json` e colocar na raiz do projeto.
-3. Ajustar os dados do email no `.env`.
-4. Executar o script para autorizar a conta e enviar o email.
+1. Crie um projeto no Google Cloud.
+2. Ative a Gmail API.
+3. Configure a tela de consentimento OAuth.
+4. Crie uma credencial OAuth do tipo `Desktop app`.
+5. Baixe o arquivo JSON e renomeie para `credentials.json`.
+6. Coloque esse arquivo na raiz do projeto.
+
+## Configuracao do email
+
+Preencha o `.env`:
+
+```env
+GMAIL_TO=destinatario@exemplo.com
+GMAIL_SUBJECT=Teste de envio automatizado
+GMAIL_BODY=Email disparado via automacao Python.
+```
+
+O campo `From` nao precisa ser definido no script. O Gmail usa a conta autenticada no OAuth.
+
+## Uso
+
+Primeira execucao:
+
+```bash
+python3 main.py
+```
+
+Na primeira vez, o navegador abre para autorizar a conta Google. Depois da autorizacao, o projeto salva um `token.json` para reutilizar nas proximas execucoes.
+
+Tambem e possivel sobrescrever os dados no terminal:
+
+```bash
+python3 main.py --to pessoa@empresa.com --subject "Assunto" --body "Mensagem"
+```
+
+## Estrutura
+
+- `main.py`: ponto de entrada para rodar no terminal.
+- `src/gmail_automation/cli.py`: argumentos do CLI.
+- `src/gmail_automation/gmail_client.py`: autenticacao OAuth e envio pela Gmail API.
+- `src/gmail_automation/config.py`: leitura do `.env`.
+
+## Observacoes
+
+- O script usa o escopo `gmail.send`, suficiente para envio de emails.
+- `credentials.json`, `token.json` e `.env` ficam fora do versionamento.
+- O exemplo original do Google para rascunho foi adaptado aqui para envio real de email.
