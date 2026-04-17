@@ -1,10 +1,12 @@
 """Ponto de entrada do projeto."""
 
+from pathlib import Path
+import sys
 
-def main() -> None:
-    """Placeholder inicial do CLI."""
-    print("Projeto inicializado. Implementacao do envio sera adicionada no proximo commit.")
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from gmail_automation.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

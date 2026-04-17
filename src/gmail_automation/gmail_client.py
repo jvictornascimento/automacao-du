@@ -1,0 +1,71 @@
+"""Integracao com a API do Gmail."""
+
+from __future__ import annotations
+
+import base64
+from email.message import EmailMessage
+from pathlib import Path
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+
+SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
+
+
+def build_gmail_service(project_root: Path):
+    """Cria um cliente autenticado da API do Gmail."""
+    credentials_path = project_root / "credentials.json"
+    token_path = project_root / "token.json"
+
+    if not credentials_path.exists():
+        raise FileNotFoundError(
+            "Arquivo credentials.json nao encontrado na raiz do projeto."
+        )
+
+    creds = None
+    if token_path.exists():
+        creds = Credentials.from_authorized_user_file(token_path, SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(credentials_path, SCOPES)
+            creds = flow.run_local_server(port=0)
+
+        token_path.write_text(creds.to_json(), encoding="utf-8")
+
+    return build("gmail", "v1", credentials=creds)
+
+
+def send_email(
+    *,
+    service,
+    to: str,
+    subject: str,
+    body: str,
+) -> dict:
+    """Envia um email pela conta autenticada."""
+    if not to:
+        raise ValueError("Defina um destinatario em GMAIL_TO ou use --to.")
+
+    message = EmailMessage()
+    message["To"] = to
+    message["Subject"] = subject
+    message.set_content(body)
+
+    encoded_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
+    payload = {"raw": encoded_message}
+
+    try:
+        return (
+            service.users()
+            .messages()
+            .send(userId="me", body=payload)
+            .execute()
+        )
+    except HttpError as error:
+        raise RuntimeError(f"Erro ao enviar email via Gmail API: {error}") from error
