@@ -28,22 +28,26 @@ def main() -> int:
     from gmail_automation.config import (
         DEFAULT_EMAIL_BODY,
         append_sent_recipient,
+        get_send_delay_seconds,
         load_pdf_attachment,
         load_recipients,
         load_sent_recipients,
         load_settings,
+        wait_between_sends,
     )
     from gmail_automation.gmail_client import build_gmail_service, send_email
 
     project_root = Path(__file__).resolve().parents[2]
     settings = load_settings(project_root)
     attachment_path = load_pdf_attachment(project_root)
+    send_delay_seconds = get_send_delay_seconds()
     recipients = [args.to] if args.to else load_recipients(project_root)
     sent_recipients = load_sent_recipients(project_root)
 
     service = build_gmail_service(project_root, force_reauth=args.reautenticar)
     sent_count = 0
     skipped_count = 0
+    pending_recipients = [recipient for recipient in recipients if recipient not in sent_recipients]
 
     for recipient in recipients:
         if recipient in sent_recipients:
@@ -51,6 +55,7 @@ def main() -> int:
             skipped_count += 1
             continue
 
+        print(f"Enviando para : {recipient}")
         result = send_email(
             service=service,
             to=recipient,
@@ -61,10 +66,13 @@ def main() -> int:
         append_sent_recipient(project_root, recipient)
         sent_recipients.add(recipient)
         sent_count += 1
-        print(
-            f"Email enviado para {recipient} com anexo {attachment_path.name}. "
-            f"Message ID: {result['id']}"
-        )
+        print(f"Enviado a : {recipient}")
+        print(f"Message ID : {result['id']}")
+
+        is_last_pending = sent_count >= len(pending_recipients)
+        if not is_last_pending and send_delay_seconds > 0:
+            print(f"Aguardando {send_delay_seconds:.1f}s antes do proximo envio...")
+            wait_between_sends(send_delay_seconds)
 
     print(
         f"Processamento concluido. Enviados: {sent_count}. Pulados: {skipped_count}."

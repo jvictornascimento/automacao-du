@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 from email.message import EmailMessage
 from pathlib import Path
+import time
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -13,6 +14,8 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+MAX_SEND_ATTEMPTS = 5
 
 
 def build_gmail_service(project_root: Path, force_reauth: bool = False):
@@ -77,12 +80,26 @@ def send_email(
     encoded_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
     payload = {"raw": encoded_message}
 
-    try:
-        return (
-            service.users()
-            .messages()
-            .send(userId="me", body=payload)
-            .execute()
-        )
-    except HttpError as error:
-        raise RuntimeError(f"Erro ao enviar email via Gmail API: {error}") from error
+    for attempt in range(1, MAX_SEND_ATTEMPTS + 1):
+        try:
+            return (
+                service.users()
+                .messages()
+                .send(userId="me", body=payload)
+                .execute()
+            )
+        except HttpError as error:
+            status_code = getattr(error.resp, "status", None)
+            if status_code not in RETRYABLE_STATUS_CODES or attempt == MAX_SEND_ATTEMPTS:
+                raise RuntimeError(
+                    f"Erro ao enviar email via Gmail API: {error}"
+                ) from error
+
+            backoff_seconds = float(2 ** (attempt - 1))
+            print(
+                "Falha temporaria ao enviar "
+                f"para {to}. Tentando novamente em {backoff_seconds:.1f}s..."
+            )
+            time.sleep(backoff_seconds)
+
+    raise RuntimeError("Nao foi possivel enviar o email apos varias tentativas.")

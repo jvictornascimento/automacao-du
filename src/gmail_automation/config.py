@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +30,7 @@ Para facilitar nosso primeiro contato, estou enviando em anexo o nosso Briefing 
 Gostaria de agendar uma conversa para entender melhor o momento da sua empresa. Qual horario seria mais conveniente para voce?
 
 Atenciosamente;"""
+DEFAULT_SEND_DELAY_SECONDS = 2.0
 
 
 def load_recipients(project_root: Path) -> list[str]:
@@ -94,6 +96,24 @@ def load_pdf_attachment(project_root: Path) -> Path:
         )
 
     return pdf_files[0]
+
+
+def get_send_delay_seconds() -> float:
+    """Retorna o intervalo entre envios."""
+    raw_value = os.getenv("GMAIL_SEND_DELAY_SECONDS", "").strip()
+    if not raw_value:
+        return DEFAULT_SEND_DELAY_SECONDS
+
+    delay = float(raw_value)
+    if delay < 0:
+        raise ValueError("GMAIL_SEND_DELAY_SECONDS nao pode ser negativo.")
+    return delay
+
+
+def wait_between_sends(delay_seconds: float) -> None:
+    """Aplica pausa entre envios."""
+    if delay_seconds > 0:
+        time.sleep(delay_seconds)
 
 
 def load_settings(project_root: Path) -> EmailSettings:
