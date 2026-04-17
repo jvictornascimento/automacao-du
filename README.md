@@ -33,6 +33,7 @@ Preencha o `.env`:
 
 ```env
 GMAIL_SUBJECT=Teste de envio automatizado
+GMAIL_SEND_DELAY_SECONDS=2
 ```
 
 Preencha o arquivo `destinatarios.txt` com todos os emails separados por `;`:
@@ -45,6 +46,7 @@ O campo `From` nao precisa ser definido no script. O Gmail usa a conta autentica
 O corpo do email e fixo no codigo com a mensagem comercial de apresentacao.
 Os emails sao enviados um por vez, nunca todos juntos no mesmo `To`.
 O anexo e descoberto automaticamente na raiz do projeto pelo arquivo com extensao `.pdf`, usando o nome real do arquivo encontrado.
+O intervalo entre envios e configurado por `GMAIL_SEND_DELAY_SECONDS`.
 
 ## Uso
 
@@ -68,6 +70,14 @@ Tambem e possivel sobrescrever os dados no terminal:
 python3 main.py --to pessoa@empresa.com --subject "Assunto"
 ```
 
+Durante a execucao, o terminal mostra feedback em tempo real, incluindo:
+
+```txt
+Enviando para : exemplo@email.com
+Enviado a : exemplo@email.com
+Message ID : 18c...
+```
+
 ## Controle de enviados
 
 O projeto usa o arquivo `enviados.txt` na raiz para registrar cada destinatario logo apos um envio com sucesso.
@@ -75,6 +85,14 @@ O projeto usa o arquivo `enviados.txt` na raiz para registrar cada destinatario 
 - Se `enviados.txt` nao existir, ele e criado automaticamente.
 - Antes de enviar para o proximo destinatario, o script verifica esse arquivo em memoria para evitar reenvio.
 - Se ocorrer erro no meio do processamento, os destinatarios ja registrados em `enviados.txt` nao serao enviados novamente na proxima execucao.
+
+## Cadencia entre envios
+
+- A documentacao oficial do Gmail API nao define um tempo fixo obrigatorio entre um envio e outro para evitar spam.
+- A documentacao oficial informa que `messages.send` consome 100 unidades de cota, com limite de 15.000 unidades por minuto por usuario.
+- Isso equivale a um teto teorico de 150 envios por minuto por usuario pela API.
+- O projeto usa `2` segundos entre envios por padrao, uma escolha conservadora de implementacao para reduzir risco operacional.
+- Em caso de erro temporario como `429` ou `5xx`, o script aplica `exponential backoff`, conforme recomendado pela documentacao oficial.
 
 ## Anexo PDF
 
