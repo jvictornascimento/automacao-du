@@ -44,6 +44,7 @@ contato1@empresa.com; contato2@empresa.com; contato3@empresa.com
 O campo `From` nao precisa ser definido no script. O Gmail usa a conta autenticada no OAuth.
 O corpo do email e fixo no codigo com a mensagem comercial de apresentacao.
 Os emails sao enviados um por vez, nunca todos juntos no mesmo `To`.
+O anexo e descoberto automaticamente na raiz do projeto pelo arquivo com extensao `.pdf`, usando o nome real do arquivo encontrado.
 
 ## Uso
 
@@ -74,6 +75,14 @@ O projeto usa o arquivo `enviados.txt` na raiz para registrar cada destinatario 
 - Se `enviados.txt` nao existir, ele e criado automaticamente.
 - Antes de enviar para o proximo destinatario, o script verifica esse arquivo em memoria para evitar reenvio.
 - Se ocorrer erro no meio do processamento, os destinatarios ja registrados em `enviados.txt` nao serao enviados novamente na proxima execucao.
+
+## Anexo PDF
+
+- O projeto procura um arquivo `.pdf` diretamente na raiz da pasta.
+- O nome do arquivo nao precisa ser fixo. Pode variar com mes, ano ou qualquer outra nomenclatura.
+- O anexo e enviado com o nome real do arquivo encontrado.
+- Se nao houver nenhum `.pdf`, o script falha antes de iniciar os envios.
+- Se houver mais de um `.pdf` na raiz, o script falha para evitar anexar o arquivo errado.
 
 ## Estrutura
 
