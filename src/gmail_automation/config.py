@@ -13,7 +13,6 @@ from dotenv import load_dotenv
 class EmailSettings:
     """Configuracoes padrao do email."""
 
-    to: str
     subject: str
 
 
@@ -32,11 +31,30 @@ Gostaria de agendar uma conversa para entender melhor o momento da sua empresa. 
 Atenciosamente;"""
 
 
+def load_recipients(project_root: Path) -> list[str]:
+    """Carrega destinatarios do arquivo texto, separados por ponto e virgula."""
+    recipients_path = project_root / "destinatarios.txt"
+
+    if not recipients_path.exists():
+        raise FileNotFoundError(
+            "Arquivo destinatarios.txt nao encontrado na raiz do projeto."
+        )
+
+    content = recipients_path.read_text(encoding="utf-8").strip()
+    recipients = [email.strip() for email in content.split(";") if email.strip()]
+
+    if not recipients:
+        raise ValueError(
+            "Nenhum destinatario valido encontrado em destinatarios.txt."
+        )
+
+    return recipients
+
+
 def load_settings(project_root: Path) -> EmailSettings:
     """Carrega configuracoes do .env."""
     load_dotenv(project_root / ".env")
 
     return EmailSettings(
-        to=os.getenv("GMAIL_TO", "").strip(),
         subject=os.getenv("GMAIL_SUBJECT", "Email automatizado").strip(),
     )

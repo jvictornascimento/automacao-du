@@ -54,16 +54,16 @@ def build_gmail_service(project_root: Path, force_reauth: bool = False):
 def send_email(
     *,
     service,
-    to: str,
+    to: list[str],
     subject: str,
     body: str,
 ) -> dict:
     """Envia um email pela conta autenticada."""
     if not to:
-        raise ValueError("Defina um destinatario em GMAIL_TO ou use --to.")
+        raise ValueError("Defina ao menos um destinatario no arquivo ou use --to.")
 
     message = EmailMessage()
-    message["To"] = to
+    message["To"] = ", ".join(to)
     message["Subject"] = subject
     message.set_content(body)
 

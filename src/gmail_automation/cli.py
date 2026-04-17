@@ -25,19 +25,23 @@ def main() -> int:
     """Executa o CLI."""
     args = parse_args()
 
-    from gmail_automation.config import DEFAULT_EMAIL_BODY, load_settings
+    from gmail_automation.config import DEFAULT_EMAIL_BODY, load_recipients, load_settings
     from gmail_automation.gmail_client import build_gmail_service, send_email
 
     project_root = Path(__file__).resolve().parents[2]
     settings = load_settings(project_root)
+    recipients = [args.to] if args.to else load_recipients(project_root)
 
     service = build_gmail_service(project_root, force_reauth=args.reautenticar)
     result = send_email(
         service=service,
-        to=args.to or settings.to,
+        to=recipients,
         subject=args.subject or settings.subject,
         body=DEFAULT_EMAIL_BODY,
     )
 
-    print(f"Email enviado com sucesso. Message ID: {result['id']}")
+    print(
+        "Email enviado com sucesso para "
+        f"{len(recipients)} destinatario(s). Message ID: {result['id']}"
+    )
     return 0
