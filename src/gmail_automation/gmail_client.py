@@ -15,7 +15,7 @@ from googleapiclient.errors import HttpError
 SCOPES = ["https://www.googleapis.com/auth/gmail.send"]
 
 
-def build_gmail_service(project_root: Path):
+def build_gmail_service(project_root: Path, force_reauth: bool = False):
     """Cria um cliente autenticado da API do Gmail."""
     credentials_path = project_root / "credentials.json"
     token_path = project_root / "token.json"
@@ -26,7 +26,7 @@ def build_gmail_service(project_root: Path):
         )
 
     creds = None
-    if token_path.exists():
+    if token_path.exists() and not force_reauth:
         creds = Credentials.from_authorized_user_file(token_path, SCOPES)
 
     if not creds or not creds.valid:
@@ -34,7 +34,17 @@ def build_gmail_service(project_root: Path):
             creds.refresh(Request())
         else:
             flow = InstalledAppFlow.from_client_secrets_file(credentials_path, SCOPES)
-            creds = flow.run_local_server(port=0)
+            creds = flow.run_local_server(
+                port=0,
+                authorization_prompt_message=(
+                    "Abrindo o navegador para autorizar a conta Google que enviara os emails."
+                ),
+                success_message=(
+                    "Autorizacao concluida. Volte para o terminal para continuar."
+                ),
+                open_browser=True,
+                prompt="consent",
+            )
 
         token_path.write_text(creds.to_json(), encoding="utf-8")
 
