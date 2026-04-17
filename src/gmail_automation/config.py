@@ -77,6 +77,25 @@ def append_sent_recipient(project_root: Path, recipient: str) -> None:
         file.write(f"{recipient}\n")
 
 
+def load_pdf_attachment(project_root: Path) -> Path:
+    """Localiza o unico PDF disponivel na raiz do projeto."""
+    pdf_files = sorted(project_root.glob("*.pdf"))
+
+    if not pdf_files:
+        raise FileNotFoundError(
+            "Nenhum arquivo .pdf encontrado na raiz do projeto."
+        )
+
+    if len(pdf_files) > 1:
+        pdf_names = ", ".join(path.name for path in pdf_files)
+        raise ValueError(
+            "Mais de um arquivo .pdf encontrado na raiz do projeto: "
+            f"{pdf_names}. Deixe apenas um PDF para anexar."
+        )
+
+    return pdf_files[0]
+
+
 def load_settings(project_root: Path) -> EmailSettings:
     """Carrega configuracoes do .env."""
     load_dotenv(project_root / ".env")

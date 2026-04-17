@@ -57,6 +57,7 @@ def send_email(
     to: str,
     subject: str,
     body: str,
+    attachment_path: Path,
 ) -> dict:
     """Envia um email pela conta autenticada."""
     if not to:
@@ -66,6 +67,12 @@ def send_email(
     message["To"] = to
     message["Subject"] = subject
     message.set_content(body)
+    message.add_attachment(
+        attachment_path.read_bytes(),
+        maintype="application",
+        subtype="pdf",
+        filename=attachment_path.name,
+    )
 
     encoded_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
     payload = {"raw": encoded_message}

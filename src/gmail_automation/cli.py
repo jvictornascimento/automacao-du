@@ -28,6 +28,7 @@ def main() -> int:
     from gmail_automation.config import (
         DEFAULT_EMAIL_BODY,
         append_sent_recipient,
+        load_pdf_attachment,
         load_recipients,
         load_sent_recipients,
         load_settings,
@@ -36,6 +37,7 @@ def main() -> int:
 
     project_root = Path(__file__).resolve().parents[2]
     settings = load_settings(project_root)
+    attachment_path = load_pdf_attachment(project_root)
     recipients = [args.to] if args.to else load_recipients(project_root)
     sent_recipients = load_sent_recipients(project_root)
 
@@ -54,11 +56,15 @@ def main() -> int:
             to=recipient,
             subject=args.subject or settings.subject,
             body=DEFAULT_EMAIL_BODY,
+            attachment_path=attachment_path,
         )
         append_sent_recipient(project_root, recipient)
         sent_recipients.add(recipient)
         sent_count += 1
-        print(f"Email enviado para {recipient}. Message ID: {result['id']}")
+        print(
+            f"Email enviado para {recipient} com anexo {attachment_path.name}. "
+            f"Message ID: {result['id']}"
+        )
 
     print(
         f"Processamento concluido. Enviados: {sent_count}. Pulados: {skipped_count}."
