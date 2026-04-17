@@ -34,10 +34,10 @@ Preencha o `.env`:
 ```env
 GMAIL_TO=destinatario@exemplo.com
 GMAIL_SUBJECT=Teste de envio automatizado
-GMAIL_BODY=Email disparado via automacao Python.
 ```
 
 O campo `From` nao precisa ser definido no script. O Gmail usa a conta autenticada no OAuth.
+O corpo do email e fixo no codigo com a mensagem comercial de apresentacao.
 
 ## Uso
 
@@ -47,12 +47,18 @@ Primeira execucao:
 python3 main.py
 ```
 
-Na primeira vez, o navegador abre para autorizar a conta Google. Depois da autorizacao, o projeto salva um `token.json` para reutilizar nas proximas execucoes.
+Na primeira vez, o navegador padrao do Mac abre para autorizar a conta Google. Se houver mais de uma conta logada, o Google permite escolher a conta durante a autorizacao. Depois disso, o projeto salva um `token.json` para reutilizar nas proximas execucoes.
+
+Se quiser forcar uma nova autorizacao e escolher outra conta no navegador:
+
+```bash
+python3 main.py --reautenticar
+```
 
 Tambem e possivel sobrescrever os dados no terminal:
 
 ```bash
-python3 main.py --to pessoa@empresa.com --subject "Assunto" --body "Mensagem"
+python3 main.py --to pessoa@empresa.com --subject "Assunto"
 ```
 
 ## Estrutura
