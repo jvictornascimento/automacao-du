@@ -43,6 +43,7 @@ contato1@empresa.com; contato2@empresa.com; contato3@empresa.com
 
 O campo `From` nao precisa ser definido no script. O Gmail usa a conta autenticada no OAuth.
 O corpo do email e fixo no codigo com a mensagem comercial de apresentacao.
+Os emails sao enviados um por vez, nunca todos juntos no mesmo `To`.
 
 ## Uso
 
@@ -66,6 +67,14 @@ Tambem e possivel sobrescrever os dados no terminal:
 python3 main.py --to pessoa@empresa.com --subject "Assunto"
 ```
 
+## Controle de enviados
+
+O projeto usa o arquivo `enviados.txt` na raiz para registrar cada destinatario logo apos um envio com sucesso.
+
+- Se `enviados.txt` nao existir, ele e criado automaticamente.
+- Antes de enviar para o proximo destinatario, o script verifica esse arquivo em memoria para evitar reenvio.
+- Se ocorrer erro no meio do processamento, os destinatarios ja registrados em `enviados.txt` nao serao enviados novamente na proxima execucao.
+
 ## Estrutura
 
 - `main.py`: ponto de entrada para rodar no terminal.
@@ -73,6 +82,7 @@ python3 main.py --to pessoa@empresa.com --subject "Assunto"
 - `src/gmail_automation/gmail_client.py`: autenticacao OAuth e envio pela Gmail API.
 - `src/gmail_automation/config.py`: leitura do `.env`.
 - `destinatarios.txt`: lista de emails separados por `;`.
+- `enviados.txt`: controle dos destinatarios ja processados com sucesso.
 
 ## Observacoes
 
