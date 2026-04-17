@@ -32,8 +32,13 @@ cp .env.example .env
 Preencha o `.env`:
 
 ```env
-GMAIL_TO=destinatario@exemplo.com
 GMAIL_SUBJECT=Teste de envio automatizado
+```
+
+Preencha o arquivo `destinatarios.txt` com todos os emails separados por `;`:
+
+```txt
+contato1@empresa.com; contato2@empresa.com; contato3@empresa.com
 ```
 
 O campo `From` nao precisa ser definido no script. O Gmail usa a conta autenticada no OAuth.
@@ -67,6 +72,7 @@ python3 main.py --to pessoa@empresa.com --subject "Assunto"
 - `src/gmail_automation/cli.py`: argumentos do CLI.
 - `src/gmail_automation/gmail_client.py`: autenticacao OAuth e envio pela Gmail API.
 - `src/gmail_automation/config.py`: leitura do `.env`.
+- `destinatarios.txt`: lista de emails separados por `;`.
 
 ## Observacoes
 
