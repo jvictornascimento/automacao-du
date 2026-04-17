@@ -51,6 +51,32 @@ def load_recipients(project_root: Path) -> list[str]:
     return recipients
 
 
+def load_sent_recipients(project_root: Path) -> set[str]:
+    """Carrega os destinatarios ja enviados do arquivo de controle."""
+    sent_path = project_root / "enviados.txt"
+
+    if not sent_path.exists():
+        sent_path.touch()
+        return set()
+
+    return {
+        email.strip()
+        for email in sent_path.read_text(encoding="utf-8").splitlines()
+        if email.strip()
+    }
+
+
+def append_sent_recipient(project_root: Path, recipient: str) -> None:
+    """Registra um destinatario como enviado no arquivo de controle."""
+    sent_path = project_root / "enviados.txt"
+
+    if not sent_path.exists():
+        sent_path.touch()
+
+    with sent_path.open("a", encoding="utf-8") as file:
+        file.write(f"{recipient}\n")
+
+
 def load_settings(project_root: Path) -> EmailSettings:
     """Carrega configuracoes do .env."""
     load_dotenv(project_root / ".env")

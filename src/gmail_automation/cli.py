@@ -25,23 +25,42 @@ def main() -> int:
     """Executa o CLI."""
     args = parse_args()
 
-    from gmail_automation.config import DEFAULT_EMAIL_BODY, load_recipients, load_settings
+    from gmail_automation.config import (
+        DEFAULT_EMAIL_BODY,
+        append_sent_recipient,
+        load_recipients,
+        load_sent_recipients,
+        load_settings,
+    )
     from gmail_automation.gmail_client import build_gmail_service, send_email
 
     project_root = Path(__file__).resolve().parents[2]
     settings = load_settings(project_root)
     recipients = [args.to] if args.to else load_recipients(project_root)
+    sent_recipients = load_sent_recipients(project_root)
 
     service = build_gmail_service(project_root, force_reauth=args.reautenticar)
-    result = send_email(
-        service=service,
-        to=recipients,
-        subject=args.subject or settings.subject,
-        body=DEFAULT_EMAIL_BODY,
-    )
+    sent_count = 0
+    skipped_count = 0
+
+    for recipient in recipients:
+        if recipient in sent_recipients:
+            print(f"Pulando {recipient}: email ja registrado em enviados.txt.")
+            skipped_count += 1
+            continue
+
+        result = send_email(
+            service=service,
+            to=recipient,
+            subject=args.subject or settings.subject,
+            body=DEFAULT_EMAIL_BODY,
+        )
+        append_sent_recipient(project_root, recipient)
+        sent_recipients.add(recipient)
+        sent_count += 1
+        print(f"Email enviado para {recipient}. Message ID: {result['id']}")
 
     print(
-        "Email enviado com sucesso para "
-        f"{len(recipients)} destinatario(s). Message ID: {result['id']}"
+        f"Processamento concluido. Enviados: {sent_count}. Pulados: {skipped_count}."
     )
     return 0
